@@ -8,8 +8,9 @@ export const essentialServices = buildings.filter(building => building.id !== 'g
 export const crisisMaximum = essentialServices.length * crisisDeadline;
 
 export function crisisResult(response: ReplayBranch, baseline: ReplayBranch) {
-  const atDeadline = replayAt(response, crisisDeadline);
-  const activeServices = essentialServices.filter(building => serviceCapacity(building.id, atDeadline) > 0).length;
+  // A reserve expiring at handoff still served the final millisecond of the mission.
+  const beforeHandoff = replayAt(response, crisisDeadline - 1 / 3_600_000);
+  const activeServices = essentialServices.filter(building => serviceCapacity(building.id, beforeHandoff) > 0).length;
   const score = branchOutcome(response, crisisDeadline);
   const original = branchOutcome(baseline, crisisDeadline);
   return {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { crisisResult } from '../src/crisis.ts';
 import { createInitialState, reduceGame } from '../src/gameState.ts';
 import { decodeExperiment, encodeExperiment } from '../src/persistence.ts';
+import { serviceCapacity } from '../src/simulation.ts';
 
 const start = () => reduceGame(createInitialState(), { type: 'startCrisis' });
 const action = (s, ...actions) => actions.reduce(reduceGame, s);
@@ -28,6 +29,16 @@ test('crisis starts paused at zero, stops at 12 and locks out restore and deadli
   assert.equal(sandbox.restoredAt, 0);
   assert.equal(sandbox.time, 24);
   assert.equal(sandbox.crisis, false);
+});
+
+test('opening water and telecom deliveries qualify at handoff even though telecom expires at 12:00', () => {
+  const end = action(start(), boost('water'), boost('telecom'), { type: 'toggle' }, { type: 'tick', hours: 12 });
+  assert.equal(end.time, 12);
+  assert.equal(serviceCapacity('telecom', end), 0);
+  const score = result(end);
+  assert.equal(score.serviceHours, 43.6);
+  assert.equal(score.activeServices, 3);
+  assert.equal(score.stabilized, true);
 });
 
 test('a late telecom intervention and water win, while baseline and a lower-scoring strategy lose', () => {
