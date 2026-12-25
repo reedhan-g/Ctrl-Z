@@ -22,6 +22,7 @@ export function useLandingMotion(){
   const update=()=>{
    frame=0;
    if(document.hidden)return;
+   if(motionPaused)return;
    const distance=parallax()?Math.max(0,Math.min(600,scrollY)):0;
    title?.style.setProperty('--headline-drift',`${Math.min(50,distance*.07)}px`);
    title?.style.setProperty('--headline-opacity',String(Math.max(.35,1-distance/680)));
